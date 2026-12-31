@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dein Platz | QuizPoker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/phone.css') }}">{% endblock %}
+{% block body_class %}felt{% endblock %}
+{% block body_attrs %}data-code="{{ code }}"{% endblock %}
+{% block body %}
+<main class="phone">
+  <header class="phone-head">
+    <div class="roles" id="roles"></div>
+    <h1 id="name"></h1>
+    <p class="blind" id="blinds" hidden></p>
+  </header>
+  <section class="phone-status" aria-live="polite"><h2 id="title"></h2><p id="detail"></p></section>
+  <section class="slips" id="slips"></section>
+  <section class="entry" id="entry" hidden>
+    <div class="readout">
+      <output id="readout" data-hint="Deine Schätzung"></output>
+      <small id="unit"></small>
+    </div>
+    <div id="keypad"></div>
+    <button class="btn btn-gold btn-block" id="submit" type="button" style="min-height:3.6rem;font-size:1.15rem" disabled>Verdeckt ablegen</button>
+  </section>
+  <section class="hole" id="hole" hidden>
+    <button class="hole-card" id="peek" type="button" aria-label="Halten, um die eigene Schätzung anzusehen">
+      <span class="face"><b></b><span></span><em></em></span>
+      <span class="back"></span>
+    </button>
+    <p id="hole-text"></p>
+  </section>
+  <button class="btn btn-block" id="fold" type="button" hidden>Passen</button>
+</main>
+<dialog id="fold-dialog">
+  <div class="stack">
+    <h2>Wirklich passen?</h2>
+    <p>Du bist dann für diese Hand raus. Zurückholen kann dich nur das Tablet.</p>
+    <button class="btn btn-red btn-block" id="fold-yes" type="button">Ja, ich passe</button>
+    <button class="btn btn-block" type="button" data-close>Weiterspielen</button>
+  </div>
+</dialog>
+<script type="module" src="{{ url_for('static', filename='js/play.js') }}"></script>
+{% endblock %}

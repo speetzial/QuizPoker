@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block title %}Fragen | QuizPoker{% endblock %}
+{% block main %}
+<form class="filters">
+  <label class="field"><span>Suche</span><input class="input" type="search" name="suche" value="{{ filters.suche }}"></label>
+  <label class="field"><span>Kategorie</span><select class="input" name="kategorie"><option value="">Alle</option>
+    {% for name in categories %}<option {{ 'selected' if filters.kategorie == name }}>{{ name }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Status</span><select class="input" name="status">
+    <option value="">Alle ({{ totals.alle }})</option>
+    <option value="gemeldet" {{ 'selected' if filters.status == 'gemeldet' }}>Gemeldet ({{ totals.gemeldet }})</option>
+    <option value="gesperrt" {{ 'selected' if filters.status == 'gesperrt' }}>Gesperrt ({{ totals.gesperrt }})</option></select></label>
+  <button class="btn">Filtern</button>
+</form>
+<div class="pager" style="margin:0 0 1rem"><p class="count">{{ found }} {{ 'Frage' if found == 1 else 'Fragen' }}</p>
+  <a class="btn btn-gold" href="{{ url_for('admin.edit') }}">Neue Frage</a></div>
+<ul class="items">
+  {% for q in items %}
+  <li class="item {{ '' if q.active else 'off' }}">
+    <h2><a href="{{ url_for('admin.edit', qid=q.id) }}">{{ q.question }}</a></h2>
+    <p class="answer">{{ fmt(q.answer, q.kind) }} {{ q.unit }}</p>
+    <p class="meta">{{ q.category }}, {{ difficulties[q.difficulty] }}, {{ q.play_count }}-mal gespielt, {{ q.id }}
+      {% if q.flagged %}<b>, als falsch gemeldet</b>{% endif %}{% if not q.active %}<b>, gesperrt</b>{% endif %}</p>
+    <form method="post" action="{{ url_for('admin.status', qid=q.id) }}">
+      <input type="hidden" name="zurueck" value="{{ request.full_path }}">
+      {% if q.flagged %}<button class="btn btn-small" name="action" value="geprueft">Meldung erledigt</button>{% endif %}
+      <button class="btn btn-small" name="action" value="{{ 'sperren' if q.active else 'freigeben' }}">{{ 'Sperren' if q.active else 'Freigeben' }}</button>
+    </form>
+  </li>
+  {% else %}
+  <li class="item"><p>Keine Frage passt zu diesem Filter.</p></li>
+  {% endfor %}
+</ul>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Seiten">
+  {% if page > 1 %}<a class="btn" href="{{ url_for('admin.index', seite=page-1, **filters) }}">Zurück</a>{% else %}<span></span>{% endif %}
+  <span>Seite {{ page }} von {{ pages }}</span>
+  {% if page < pages %}<a class="btn" href="{{ url_for('admin.index', seite=page+1, **filters) }}">Weiter</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

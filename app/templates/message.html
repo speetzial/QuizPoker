@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | QuizPoker{% endblock %}
+{% block body_class %}felt{% endblock %}
+{% block body %}
+<main class="page">
+  <h1 style="font-size:clamp(2rem,7vw,3.2rem);text-align:center">{{ title }}</h1>
+  <p class="lead">{{ text }}</p>
+  <a class="btn" href="{{ url_for('game.home') }}">Zur Startseite</a>
+</main>
+{% endblock %}

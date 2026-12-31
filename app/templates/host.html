@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Spielleitung {{ code }} | QuizPoker{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/phone.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/host.css') }}">
+{% endblock %}
+{% block body_class %}host{% endblock %}
+{% block body_attrs %}data-code="{{ code }}" data-join="{{ join_label }}"{% endblock %}
+{% block body %}
+<main class="stage-wrap" id="stage"></main>
+
+<section class="office felt" id="office" aria-label="Tisch einrichten">
+  <header class="office-head">
+    <h1>Tisch <span class="office-code">{{ code }}</span></h1>
+    <button class="btn" type="button" id="office-close">Zurück zum Spiel</button>
+  </header>
+  <div class="office-grid">
+    <section class="office-seats">
+      <h2>Sitzordnung</h2>
+      <p class="hint">Im Uhrzeigersinn, so wie ihr sitzt. Zum Umsetzen am Griff ziehen.</p>
+      <ol class="roster" id="roster"></ol>
+      <form class="add" id="add">
+        <input class="input" name="name" maxlength="14" placeholder="Name ohne Handy" aria-label="Name ohne Handy" autocomplete="off">
+        <button class="btn">Dazusetzen</button>
+      </form>
+    </section>
+    <section class="office-invite">
+      <img src="{{ url_for('game.qr', code=code) }}" alt="QR-Code zum Mitspielen">
+      <div>
+        <h2>Mitspielen</h2>
+        <p>QR-Code scannen oder <b>{{ join_label }}</b> öffnen.</p>
+        <h2>Fernseher</h2>
+        <p>Im Browser des Fernsehers <b>{{ tv_label }}</b> öffnen.</p>
+      </div>
+    </section>
+    <form class="office-settings" id="settings">
+      <h2>Fragen</h2>
+      <fieldset><legend>Schwierigkeit</legend>
+        <div class="chips">
+          {% for level, label in difficulties.items() %}
+          <label class="chip"><input type="checkbox" name="difficulties" value="{{ level }}"><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset><legend>Kategorien</legend>
+        <div class="chips">
+          {% for name in categories %}
+          <label class="chip"><input type="checkbox" name="categories" value="{{ name }}" data-counts='{{ counts[name]|tojson }}'><span>{{ name }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="hint" id="question-count"></p>
+      <h2>Blinds</h2>
+      <fieldset><legend>Erhöhung</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="blind_mode" value="time"><span>nach Zeit</span></label>
+          <label class="chip"><input type="radio" name="blind_mode" value="hands"><span>nach Händen</span></label>
+          <label class="chip"><input type="radio" name="blind_mode" value="off"><span>nur von Hand</span></label>
+        </div>
+      </fieldset>
+      <div class="pair">
+        <label class="field"><span>Kleinster Small Blind</span><input class="input" type="number" inputmode="numeric" name="blind_base" min="1" max="10000"></label>
+        <label class="field" id="interval"><span></span><input class="input" type="number" inputmode="numeric" name="blind_interval" min="1" max="120"></label>
+      </div>
+      <p class="hint" id="ladder"></p>
+      <div class="level" id="level">
+        <button class="btn btn-small" type="button" data-level="down">Stufe zurück</button>
+        <button class="btn btn-small" type="button" data-level="up">Stufe weiter</button>
+        <button class="btn btn-small" type="button" id="clock">Uhr anhalten</button>
+      </div>
+    </form>
+    <section class="office-more">
+      <h2>Mehr</h2>
+      <div class="more">
+        <button class="btn btn-small" type="button" id="sound">Ton am Tablet an</button>
+        <button class="btn btn-small" type="button" id="handover">Leitung übergeben</button>
+        <button class="btn btn-small" type="button" id="flag">Frage als falsch melden</button>
+        <button class="btn btn-small btn-red" type="button" id="finish">Partie beenden</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<footer class="dock">
+  <button class="btn" id="office-open" type="button">Tisch</button>
+  <button class="btn" id="swap" type="button" hidden>Frage tauschen</button>
+  <button class="btn" id="rest" type="button" hidden>Restliche Karten zeigen</button>
+  <p id="notice" role="status"></p>
+  <button class="btn btn-gold" id="next" type="button"></button>
+</footer>
+
+<dialog id="sheet"><div class="stack" id="sheet-body"></div></dialog>
+<dialog id="reader" class="reader"><button type="button" class="reader-card" aria-label="Karte schließen"></button></dialog>
+<script type="module" src="{{ url_for('static', filename='js/host.js') }}"></script>
+{% endblock %}

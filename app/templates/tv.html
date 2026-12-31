@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Tisch {{ code }} | QuizPoker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">{% endblock %}
+{% block body_attrs %}data-code="{{ code }}" data-join="{{ join_label }}"{% endblock %}
+{% block body %}
+<main class="stage-wrap"></main>
+<div class="corner corner-br" hidden>
+  <button class="btn" id="sound" type="button">Ton an</button>
+  <button class="btn" id="full" type="button">Vollbild</button>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/tv.js') }}"></script>
+{% endblock %}

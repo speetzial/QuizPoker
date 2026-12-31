@@ -1,0 +1,62 @@
+/* Handy am Platz */
+.phone { min-height: 100dvh; max-width: 34rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;
+  padding: max(.9rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); }
+.phone-head { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; }
+.phone-head h1 { flex: 1; font-size: 1.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-head .blind { text-align: right; line-height: 1.2; color: var(--chalk-soft); font-size: .95rem; }
+.phone-head .blind b { display: block; font: 600 1.25rem/1.2 var(--display); color: var(--chalk); }
+.roles { display: flex; gap: .3rem; }
+.roles:empty { display: none; }
+.phone .disc { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; color: #fff; font: 700 1rem/1 var(--text); box-shadow: 0 3px 8px rgb(0 0 0 / .5); }
+.phone .disc-D { font: 700 1.45rem/1 var(--display); color: var(--ink); background: radial-gradient(circle at 35% 28%, #fff, #e9dfc8 70%, #b9a98a); }
+.phone :is(.disc-SB, .disc-BB) { --chip: #1d4f7c; background: radial-gradient(circle, var(--chip) 0 56%, transparent 57%), repeating-conic-gradient(from 8deg, #f4ecd9 0 18deg, var(--chip) 18deg 60deg); }
+.phone .disc-BB { --chip: #8d1620; }
+
+.phone-status { text-align: center; }
+.phone-status h2 { font-size: 1.75rem; color: var(--brass-light); }
+.phone-status p { color: var(--chalk-soft); }
+
+.slips { display: grid; gap: .6rem; }
+.slip { padding: .95rem 1.1rem; border-radius: .9rem; color: var(--ink); background: linear-gradient(180deg, #fffaf0, var(--ivory)); box-shadow: 0 8px 22px rgb(0 0 0 / .32); animation: slip .5s var(--ease); }
+@keyframes slip { from { opacity: 0; translate: 0 -.8rem; } }
+.slip h3 { display: flex; align-items: center; gap: .4rem; font: 500 .95rem/1.2 var(--text); color: var(--ink-soft); }
+.slip h3 svg { width: 1rem; height: 1rem; fill: var(--ink); }
+.slip.red h3 svg { fill: var(--red); }
+.slip p { margin-top: .3rem; font: 600 1.1rem/1.32 var(--display); text-wrap: pretty; }
+.slip.question p { font-size: 1.4rem; line-height: 1.25; }
+.slip.solution p { font-size: 1.9rem; color: var(--red); }
+
+.entry { margin-top: auto; display: grid; gap: .75rem; }
+.readout { min-height: 4.6rem; display: grid; align-content: center; justify-items: center; }
+.readout output { font: 600 2.7rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+.readout output.long { font-size: 1.85rem; }
+.readout output:empty::before { content: attr(data-hint); font: 400 1.15rem/1.2 var(--text); color: var(--chalk-soft); }
+.readout small { font-size: 1rem; color: var(--chalk-soft); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.key { min-height: 3.4rem; border: 0; border-radius: .75rem; font: 600 1.6rem/1 var(--display); color: var(--chalk); background: rgb(0 0 0 / .3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key:active { background: rgb(240 217 162 / .3); }
+.key:disabled { opacity: .3; }
+.key svg { width: 1.7rem; height: 1.7rem; margin: auto; display: block; }
+.key-wide { grid-column: 1 / -1; min-height: 2.6rem; font-size: 1.25rem; }
+
+/* Die eigene Schätzung liegt verdeckt und lässt sich nur kurz anheben. */
+.hole { margin: auto 0; display: grid; justify-items: center; gap: .9rem; }
+.hole-card { position: relative; width: min(56vw, 13.5rem, 34dvh); aspect-ratio: 5/7; padding: 0; border: 0; background: none; perspective: 60rem; container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hole-card .face, .hole-card .back { position: absolute; inset: 0; border-radius: 5cqi; box-shadow: 0 14px 34px rgb(0 0 0 / .5); }
+.hole-card .face { display: grid; place-content: center; justify-items: center; gap: 1cqi; padding: 8cqi; color: var(--ink); background: radial-gradient(ellipse at 50% 30%, #fffaf0, var(--ivory) 60%, var(--ivory-shade)); }
+.hole-card .face b { font: 700 20cqi/1 var(--display); white-space: nowrap; }
+.hole-card .face span { font: 500 8.5cqi/1.2 var(--text); text-align: center; }
+.hole-card .face em { margin-top: 3cqi; font: 500 8cqi/1.2 var(--text); color: var(--red); text-align: center; }
+.hole-card .back { background: url("../img/back.svg") center/100% 100%; transform-origin: 50% 0; transition: transform .3s var(--ease), box-shadow .3s; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hole-card .face { visibility: hidden; }
+.hole-card.peek .face { visibility: visible; }
+.hole-card.peek .back { transform: rotateX(112deg); }
+.hole p { color: var(--chalk-soft); }
+.hole.folded .hole-card { opacity: .38; filter: saturate(.4); }
+
+/* Ab dem ersten Hinweis: eigene Karte klein nach oben, Passen bleibt erreichbar. */
+.phone.compact .slips { order: 1; }
+.phone.compact .hole { margin: 0; grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+.phone.compact .hole-card { width: 7.5rem; }
+.phone.compact #fold { order: 2; }
+#fold { position: sticky; bottom: max(1rem, env(safe-area-inset-bottom)); margin-top: auto; background: #0a2a21; }

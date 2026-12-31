@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}felt{% endblock %}
+{% block body %}
+<main class="page">
+  <h1 class="wordmark">Quiz<em>Poker</em></h1>
+  <p class="lead">Poker mit Schätzfragen statt Karten. Die Chips liegen echt auf dem Tisch.</p>
+  <form method="post" action="{{ url_for('game.new_game') }}">
+    <button class="btn btn-gold" style="font-size:1.25rem;min-height:3.75rem;padding-inline:2.2rem">Neuen Tisch eröffnen</button>
+  </form>
+  <form class="paper" action="{{ url_for('game.go') }}">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label class="field"><span>Tisch-Code</span>
+      <input class="input input-code" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="{{ code or '' }}">
+    </label>
+    <button class="btn btn-block" style="color:var(--ink);border-color:rgb(26 18 16/.35);background:none" name="als" value="handy">Mit dem Handy mitspielen</button>
+    <button class="btn btn-block" style="color:var(--ink);border-color:rgb(26 18 16/.35);background:none" name="als" value="tv">Als Fernseher anzeigen</button>
+  </form>
+  <a href="{{ url_for('admin.index') }}">Fragen verwalten</a>
+</main>
+{% endblock %}

@@ -1,0 +1,59 @@
+/* Tablet der Spielleitung */
+body.host { height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; background: var(--room); }
+.host > .stage-wrap, .host > .office { grid-row: 1; grid-column: 1; height: 100%; min-height: 0; }
+.host .corner-tr { top: calc(2 * var(--u)); }
+
+.dock { grid-row: 2; display: flex; align-items: center; gap: .75rem; padding: .75rem max(1rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: linear-gradient(180deg, #2a1812, #130b08); border-top: 1px solid var(--brass-dark); }
+.dock p { flex: 1; min-width: 0; text-align: right; line-height: 1.25; color: var(--chalk-soft); }
+.dock .btn-gold { min-height: 3.75rem; min-width: 15rem; font-size: 1.25rem; }
+
+.office { position: relative; z-index: 5; overflow: auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2.5rem; }
+.office-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.office-head h1 { font-size: 2.4rem; }
+.office-code { color: var(--brass-light); letter-spacing: .06em; }
+.office h2 { font-size: 1.45rem; margin-bottom: .35rem; }
+.office .hint { font-size: 1rem; color: var(--chalk-soft); }
+.office-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.office-seats { grid-row: span 3; }
+.office-invite { display: flex; gap: 1.25rem; align-items: center; }
+.office-invite img { flex: none; width: 9.5rem; padding: .5rem; border-radius: .7rem; background: var(--ivory); }
+.office-invite p { margin-bottom: .75rem; color: var(--chalk-soft); overflow-wrap: anywhere; }
+.office-invite b { font-weight: 500; color: var(--chalk); }
+.office-settings { display: grid; gap: .9rem; }
+.office-settings h2:not(:first-child) { margin-top: .75rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-items: end; }
+.level, .more { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: block; padding: .5rem .95rem; border-radius: 999px; border: 1px solid rgb(240 217 162 / .35); color: var(--chalk-soft); background: rgb(0 0 0 / .18); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.chip input:checked + span { color: #2a1a06; font-weight: 500; background: var(--brass-light); border-color: var(--brass-light); }
+.chip input:focus-visible + span { outline: 3px solid var(--brass-light); outline-offset: 3px; }
+
+.roster { list-style: none; margin: .75rem 0; padding: 0; display: grid; gap: .45rem; }
+.roster li { display: flex; align-items: center; gap: .6rem; min-height: 3.25rem; padding: .25rem .4rem .25rem .25rem; border-radius: .7rem; background: rgb(0 0 0 / .28); }
+.roster li.dragging { position: relative; z-index: 2; background: #143d32; box-shadow: 0 12px 28px rgb(0 0 0 / .5); }
+.roster li.out .who { opacity: .55; text-decoration: line-through; }
+.roster .grip { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--chalk-soft); touch-action: none; cursor: grab; }
+.roster .grip svg { width: 1.2rem; fill: currentColor; }
+.roster .who { flex: 1; min-width: 0; padding: .4rem 0; text-align: left; border: 0; background: none; font-size: 1.15rem; font-weight: 500; }
+.roster .who small { display: block; font-weight: 400; font-size: .92rem; color: var(--chalk-soft); }
+.roster .mini { flex: none; padding: .1rem .55rem; border-radius: 99px; background: var(--ivory); color: var(--ink); font-weight: 600; font-size: .95rem; }
+.add { display: flex; gap: .5rem; }
+.add .input { flex: 1; min-width: 0; }
+
+#sheet .keypad .key { color: var(--ink); background: rgb(26 18 16 / .08); }
+#sheet .readout small, #sheet .readout output:empty::before { color: var(--ink-soft); }
+#sheet img { width: min(100%, 17rem); margin: 0 auto; }
+.reader { width: min(86vw, 60dvh); max-width: none; max-height: none; padding: 0; overflow: visible; background: none; box-shadow: none; }
+.reader-card { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.reader-card .card { --u: 1px; --c: 1; width: 100%; text-align: left; }
+
+@media (max-width: 820px) {
+  .office-grid { grid-template-columns: minmax(0, 1fr); }
+  .dock { flex-wrap: wrap; }
+  .dock p { order: -1; flex-basis: 100%; text-align: center; }
+  .dock p:empty { display: none; }
+  .dock .btn-gold { flex: 1; min-width: 0; }
+  .dock .btn { padding-inline: 1rem; }
+}

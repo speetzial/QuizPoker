@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block body %}
+<header class="admin-bar felt">
+  <h1>{% block heading %}Fragen{% endblock %}</h1>
+  <a href="{{ url_for('game.home') }}">Startseite</a>
+  <form method="post" action="{{ url_for('admin.logout') }}"><button class="btn btn-small">Abmelden</button></form>
+</header>
+<main class="admin-main">
+  {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+  {% block main %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Fragenverwaltung | QuizPoker{% endblock %}
+{% block body_class %}felt{% endblock %}
+{% block body %}
+<main class="page">
+  <h1 style="font-size:clamp(2.2rem,8vw,3.2rem)">Fragenverwaltung</h1>
+  <form class="paper" method="post">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label class="field"><span>Passwort</span><input class="input" type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="btn btn-gold btn-block">Anmelden</button>
+  </form>
+  <a href="{{ url_for('game.home') }}">Zur Startseite</a>
+</main>
+{% endblock %}

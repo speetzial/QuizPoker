@@ -1,0 +1,33 @@
+body.admin { color: var(--ink); background: #efe6d2; }
+.admin a { color: var(--oxblood); }
+.admin :focus-visible { outline-color: var(--oxblood); }
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 3rem); color: var(--chalk); }
+.admin-bar h1 { flex: 1; font-size: 1.7rem; }
+.admin-bar a:not(.btn) { color: var(--brass-light); }
+.admin-main { max-width: 75rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+.admin .input { background: #fffaf0; border-color: #b9a37a; }
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .75rem; align-items: end; margin-bottom: 1.25rem; }
+.admin .field > span { color: var(--ink-soft); }
+.admin .btn { color: var(--ink); background: transparent; border-color: rgb(26 18 16 / .35); }
+.admin .btn:hover { background: rgb(26 18 16 / .07); }
+.admin .btn-gold { background: linear-gradient(180deg, #f7e6b8, #dcb768 46%, #b98d40); border: 0; }
+.admin .btn-gold:hover { background: linear-gradient(180deg, #fff1ca, #e8c578 46%, #c59a4c); }
+.admin-bar .btn:not(.btn-gold) { color: var(--chalk); border-color: rgb(240 217 162 / .4); }
+.flash { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: .6rem; background: #dbe7d2; border: 1px solid #7f9a6c; }
+.count { margin-bottom: .5rem; color: var(--ink-soft); }
+.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid #c9b78f; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid #c9b78f; }
+.item h2 { font-size: 1.2rem; line-height: 1.3; }
+.item h2 a { color: inherit; text-decoration: none; }
+.item h2 a:hover { text-decoration: underline; }
+.item .answer { font: 700 1.25rem/1.3 var(--display); color: var(--red); text-align: right; }
+.item .meta { font-size: 1rem; color: var(--ink-soft); }
+.item .meta b { color: var(--red); font-weight: 600; }
+.item.off h2, .item.off .answer { opacity: .55; }
+.item form { display: flex; gap: .5rem; justify-content: end; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.editor { display: grid; gap: 1.1rem; max-width: 46rem; }
+.editor .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
+.editor small { color: var(--ink-soft); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media (max-width: 760px) { .filters, .item { grid-template-columns: 1fr; } .item .answer { text-align: left; } .item form { justify-content: start; } }

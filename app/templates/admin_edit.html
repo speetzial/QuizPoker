@@ -1,0 +1,36 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ 'Frage bearbeiten' if qid else 'Neue Frage' }} | QuizPoker{% endblock %}
+{% block heading %}{{ 'Frage bearbeiten' if qid else 'Neue Frage' }}{% endblock %}
+{% macro area(name, label, help='', required=true) %}
+<label class="field"><span>{{ label }}</span>
+  <textarea class="input" name="{{ name }}" rows="2" maxlength="{{ limits[name] }}" {{ 'required' if required }}>{{ form[name] or '' }}</textarea>
+  {% if help %}<small>{{ help }}</small>{% endif %}</label>
+{% endmacro %}
+{% block main %}
+<form class="editor" method="post">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {{ area('question', 'Frage', 'Höchstens 150 Zeichen. Die gesuchte Einheit muss klar sein.') }}
+  <div class="row">
+    <label class="field"><span>Lösung</span><input class="input" name="answer" inputmode="decimal" required value="{{ form.answer if form.answer is not none else '' }}" placeholder="z. B. 1.250 oder 3,5"></label>
+    <label class="field"><span>Einheit</span><input class="input" name="unit" maxlength="30" value="{{ form.unit or '' }}" placeholder="z. B. Meter"></label>
+    <label class="field"><span>Art</span><select class="input" name="kind">
+      <option value="number">Menge oder Maß</option>
+      <option value="year" {{ 'selected' if form.kind == 'year' }}>Jahreszahl</option></select></label>
+  </div>
+  <div class="row">
+    <label class="field"><span>Kategorie</span><select class="input" name="category">
+      {% for name in categories %}<option {{ 'selected' if form.category == name }}>{{ name }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Schwierigkeit</span><select class="input" name="difficulty">
+      {% for level, label in difficulties.items() %}<option value="{{ level }}" {{ 'selected' if form.difficulty|int == level }}>{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  {{ area('hint1', 'Hinweis 1', 'Vage, grenzt nur ein.') }}
+  {{ area('hint2', 'Hinweis 2', 'Hilfreich, am besten ein Vergleich.') }}
+  {{ area('note', 'Hintergrund zur Lösung', '', false) }}
+  <div class="row">
+    <label class="field"><span>Quelle</span><input class="input" type="url" name="source" value="{{ form.source or '' }}" placeholder="https://"></label>
+    <label class="field"><span>Stand, falls veränderlich</span><input class="input" name="as_of" maxlength="20" value="{{ form.as_of or '' }}" placeholder="z. B. 2025"></label>
+  </div>
+  {% if current and current.source %}<p><a href="{{ current.source }}" target="_blank" rel="noopener noreferrer">Quelle öffnen</a></p>{% endif %}
+  <div class="actions"><button class="btn btn-gold">Speichern</button><a class="btn" href="{{ url_for('admin.index') }}">Abbrechen</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Platz nehmen | QuizPoker{% endblock %}
+{% block body_class %}felt{% endblock %}
+{% block body_attrs %}data-code="{{ code }}"{% endblock %}
+{% block body %}
+<main class="page">
+  <div>
+    <h1 style="font-size:clamp(2.4rem,11vw,3.6rem);text-align:center">Platz nehmen</h1>
+    <p class="lead">Tisch {{ code }}</p>
+  </div>
+  <form class="paper" id="join">
+    <p class="error" role="alert" hidden></p>
+    <label class="field"><span>Dein Name am Tisch</span>
+      <input class="input" name="name" maxlength="14" autocomplete="given-name" required style="font-size:1.35rem">
+    </label>
+    <button class="btn btn-gold btn-block">Mitspielen</button>
+  </form>
+  {% if free %}
+  <section class="paper">
+    <p>Steht dein Name schon hier? Dann tippe ihn an.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+      {% for player in free %}
+      <button class="btn btn-small" type="button" data-claim="{{ player.id }}" style="color:var(--ink);border-color:rgb(26 18 16/.35);background:none">{{ player.name }}</button>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+<script type="module" src="{{ url_for('static', filename='js/join.js') }}"></script>
+{% endblock %}
