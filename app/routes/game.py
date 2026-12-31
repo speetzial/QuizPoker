@@ -15,7 +15,7 @@ from flask import (Blueprint, Response, abort, current_app, jsonify, redirect,
 from ..engine import Game, GameError
 from ..present import build_view
 from ..questions import CATEGORIES, DIFFICULTIES
-from .access import (check_role, is_host, make_host, my_seat, read_link, sign_link, take_seat)
+from .access import (check_role, is_host, leave_seat, make_host, my_seat, read_link, sign_link, take_seat)
 
 bp = Blueprint("game", __name__)
 
@@ -118,6 +118,8 @@ def seat(code: str):
         if game is None:
             abort(404)
         if my_seat(game):
+            if is_host(game):  # die Leitung hat ihren Platz auf der eigenen Seite
+                return redirect(url_for("game.host", code=game.code))
             return render_template("play.html", code=game.code)
         free = [p for p in game.players if not p.has_phone]
         return render_template("join.html", code=game.code, free=free)
@@ -239,6 +241,15 @@ def join(code: str):
         else:
             player = game.add_player(str(data.get("name", "")), has_phone=True)
         take_seat(game, player.id)
+    return jsonify(ok=True)
+
+
+@bp.post("/api/<code>/leave")
+def leave(code: str):
+    """Löst den eigenen Platz von diesem Gerät. Der Platz selbst bleibt am Tisch."""
+    with store().edit_or_404(code) as game:
+        game.player(check_role(game, "player")).has_phone = False
+        leave_seat(game)
     return jsonify(ok=True)
 
 

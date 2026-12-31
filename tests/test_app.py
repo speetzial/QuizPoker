@@ -162,6 +162,59 @@ def test_claim_seat_without_phone(app, game):
     assert Seat(app, host.code, "player").post("join", claim=oma["id"]).status_code == 400
 
 
+def test_host_plays_along(game):
+    host, players, tv = game
+    assert "me" not in host.state()
+    assert host.post("join", name="Sebastian").status_code == 200
+    me = host.state()["me"]
+    assert me["name"] == "Sebastian" and "me" not in tv.state()
+    # Die Handy-Seite hat keine Leitungsknöpfe, deshalb geht es zurück zur Leitung.
+    assert host.client.get(f"/s/{host.code}").headers["Location"] == f"/tablet/{host.code}"
+
+    host.next()
+    for seat, value in zip(players, ("4000", "4700", "5400")):
+        seat.play(action="estimate", value=value)
+    assert host.state()["host"]["missing"] == ["Sebastian"]
+    assert host.post("host", action="estimate", player=me["id"], value="4712").status_code == 200
+    assert host.state()["me"]["estimate"] == "4.712"
+    host_view = json.dumps(host.state(), ensure_ascii=False)
+    for secret in ("4.000", "4.700", "5.400", "4.711", HINT1):
+        assert secret not in host_view, f"Die Leitung sieht {secret}"
+    for device in (tv, *players):
+        assert "4.712" not in json.dumps(device.state(), ensure_ascii=False)
+
+    for _ in range(4):
+        assert host.next().status_code == 200
+    assert tv.state()["prompt"]["title"] == "Sebastian gewinnt den Pott"
+    assert host.state()["me"]["diff"] == "1\u00a0Meter daneben"
+
+
+def test_host_moves_seat_to_phone_and_back(app, game):
+    host, _, tv = game
+    host.post("host", action="add", name="Oma")
+    oma = next(p["id"] for p in host.state()["players"] if p["name"] == "Oma")
+    assert host.post("join", claim=oma).status_code == 200
+    assert host.state()["me"]["id"] == oma
+    assert host.post("leave").status_code == 200
+    state = host.state()
+    assert "me" not in state and state["host"]["next"] == "Spiel starten"
+    assert not next(p for p in state["players"] if p["id"] == oma)["phone"]
+    assert tv.post("leave").status_code == 403
+    phone = Seat(app, host.code, "player")
+    assert phone.post("join", claim=oma).status_code == 200
+    assert host.post("join", claim=oma).status_code == 400
+
+
+def test_host_keeps_control_when_own_seat_is_removed(game):
+    host, _, _ = game
+    host.post("join", name="Sebastian")
+    chunks = iter(host.client.get(f"/api/{host.code}/stream?als=host").response)
+    me = json.loads(next(chunks).decode().removeprefix("data: "))["me"]
+    assert host.post("host", action="remove", player=me["id"]).status_code == 200
+    state = json.loads(next(chunks).decode().removeprefix("data: "))
+    assert "me" not in state and state["host"]["ready"]
+
+
 def test_game_survives_restart(db, app, game):
     host, players, _ = game
     host.next()

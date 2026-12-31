@@ -34,7 +34,7 @@ Jede Kategorie ist eine JSON-Datei in `data/questions/`. Die Datei enthält eine
 | `hint1` | Vager Hinweis, höchstens 160 Zeichen. Grenzt ein, verrät aber wenig. |
 | `hint2` | Starker Hinweis, höchstens 160 Zeichen. Am besten ein Vergleich, mit dem man rechnen kann. |
 | `note` | Ein Satz Hintergrund zur Lösung, höchstens 180 Zeichen. Erscheint auf der Lösungskarte. |
-| `source` | URL, unter der die Zahl steht. |
+| `source` | URL, unter der die Zahl steht. `scripts/check_sources.py` muss sie dort finden. Neue Fragen deshalb nicht mit Wikipedia belegen, die Seite sperrt Skripte. |
 | `as_of` | Stand als Text („2025“), wenn sich der Wert ändern kann, sonst `null`. |
 
 ## Was eine gute Frage ausmacht

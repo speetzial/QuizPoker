@@ -20,6 +20,10 @@
       <h2>Sitzordnung</h2>
       <p class="hint">Im Uhrzeigersinn, so wie ihr sitzt. Zum Umsetzen am Griff ziehen.</p>
       <ol class="roster" id="roster"></ol>
+      <form class="add" id="self" hidden>
+        <input class="input" name="name" maxlength="14" placeholder="Dein Name" aria-label="Dein Name" autocomplete="given-name">
+        <button class="btn btn-gold">Selbst mitspielen</button>
+      </form>
       <form class="add" id="add">
         <input class="input" name="name" maxlength="14" placeholder="Name ohne Handy" aria-label="Name ohne Handy" autocomplete="off">
         <button class="btn">Dazusetzen</button>
@@ -80,6 +84,16 @@
       </div>
     </section>
   </div>
+</section>
+
+<section class="mine" id="mine" aria-label="Dein Platz" hidden>
+  <p><b id="mine-name"></b><span id="mine-status"></span></p>
+  <button class="btn btn-gold" id="mine-estimate" type="button" hidden>Schätzen</button>
+  <button class="hole-card" id="mine-card" type="button" aria-label="Halten, um die eigene Schätzung anzusehen" hidden>
+    <span class="face"><b></b><span></span><em></em></span>
+    <span class="back"></span>
+  </button>
+  <button class="btn" id="mine-fold" type="button" hidden>Passen</button>
 </section>
 
 <footer class="dock">

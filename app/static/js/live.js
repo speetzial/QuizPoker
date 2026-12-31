@@ -77,7 +77,13 @@ export function connect(code, role, onState) {
 
   refresh();
   open();
-  return refresh;
+
+  /** Neu verbinden, wenn das Gerät einen Platz bekommen oder abgegeben hat. */
+  return () => {
+    version = -1;
+    refresh();
+    if (!pollTimer) open();
+  };
 }
 
 export async function send(path, data) {

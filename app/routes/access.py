@@ -30,6 +30,10 @@ def take_seat(game: Game, pid: str) -> None:
     _remember("seats", game.code, [game.gid, pid])
 
 
+def leave_seat(game: Game) -> None:
+    session["seats"] = {code: seat for code, seat in session.get("seats", {}).items() if code != game.code}
+
+
 def my_seat(game: Game) -> str | None:
     gid, pid = session.get("seats", {}).get(game.code, (None, None))
     if gid != game.gid or all(p.id != pid for p in game.players):
@@ -42,7 +46,7 @@ def check_role(game: Game, role: str) -> str | None:
     if role == "tv":
         return None
     if role == "host" and is_host(game):
-        return None
+        return my_seat(game)  # die Leitung darf selbst mitspielen
     if role == "player" and (pid := my_seat(game)):
         return pid
     abort(403)

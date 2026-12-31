@@ -4,9 +4,9 @@ Poker mit Schätzfragen statt Karten. Gespielt wird zusammen am Tisch mit echten
 
 ## So läuft ein Abend
 
-1. Am Tablet die Seite öffnen und **Neuen Tisch eröffnen**. Das Tablet ist die Spielleitung.
+1. Am Tablet die Seite öffnen und **Neuen Tisch eröffnen**. Das Tablet ist die Spielleitung. Ein Handy geht auch.
 2. Am Fernseher dieselbe Seite öffnen, den Tisch-Code eintippen und **Als Fernseher anzeigen**. Ohne Fernseher reicht das Tablet, es zeigt den Tisch auch.
-3. Alle scannen den QR-Code und geben ihren Namen ein. Wer kein Handy hat, wird am Tablet dazugesetzt, die Spielleitung tippt dann die Schätzung ein.
+3. Alle scannen den QR-Code und geben ihren Namen ein. Wer kein Handy hat, wird am Tablet dazugesetzt, die Spielleitung tippt dann die Schätzung ein. Die Spielleitung kann auch **Selbst mitspielen**: Name eingeben, dann schätzt und passt sie auf demselben Gerät und deckt weiter die Karten auf.
 4. Unter **Tisch** Sitzordnung, Kategorien, Schwierigkeit und Blinds einstellen. Dann starten.
 
 Eine Hand:
@@ -67,7 +67,7 @@ prüft Format, Längen und verratene Lösungen.
 .venv/bin/python scripts/check_sources.py
 ```
 
-ruft die Quellen ab und sucht dort nach der Lösung. Wikipedia verlangt von Skripten eine Kontaktangabe. Ohne `SOURCE_CHECK_CONTACT` werden diese Quellen übersprungen.
+ruft die Quellen ab und sucht dort nach der Lösung. Mit `--belege` zeigt es auch die Textstelle. PDF-Quellen brauchen `pdftotext`. Wikipedia verlangt von Skripten eine Kontaktangabe. Ohne `SOURCE_CHECK_CONTACT` werden diese Quellen übersprungen.
 
 ## Lokal entwickeln
 
@@ -101,4 +101,4 @@ Die Tests lesen die `.env` nicht und laufen gegen SQLite und eine nachgestellte 
 | `app/questions.py` | Fragenbestand und Auswahl |
 | `app/routes/` | Seiten und Schnittstellen |
 | `app/static/`, `app/templates/` | Oberfläche ohne Build-Schritt |
-| `data/questions/` | 505 Fragen in zehn Kategorien |
+| `data/questions/` | 1000 Fragen in zehn Kategorien |

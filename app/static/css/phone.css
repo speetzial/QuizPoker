@@ -44,7 +44,7 @@
 .hole-card { position: relative; width: min(56vw, 13.5rem, 34dvh); aspect-ratio: 5/7; padding: 0; border: 0; background: none; perspective: 60rem; container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .hole-card .face, .hole-card .back { position: absolute; inset: 0; border-radius: 5cqi; box-shadow: 0 14px 34px rgb(0 0 0 / .5); }
 .hole-card .face { display: grid; place-content: center; justify-items: center; gap: 1cqi; padding: 8cqi; color: var(--ink); background: radial-gradient(ellipse at 50% 30%, #fffaf0, var(--ivory) 60%, var(--ivory-shade)); }
-.hole-card .face b { font: 700 20cqi/1 var(--display); white-space: nowrap; }
+.hole-card .face b { font: 700 clamp(8cqi, calc(140cqi / var(--length, 1)), 20cqi)/1 var(--display); white-space: nowrap; }
 .hole-card .face span { font: 500 8.5cqi/1.2 var(--text); text-align: center; }
 .hole-card .face em { margin-top: 3cqi; font: 500 8cqi/1.2 var(--text); color: var(--red); text-align: center; }
 .hole-card .back { background: url("../img/back.svg") center/100% 100%; transform-origin: 50% 0; transition: transform .3s var(--ease), box-shadow .3s; backface-visibility: hidden; -webkit-backface-visibility: hidden; }

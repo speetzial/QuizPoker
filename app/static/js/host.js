@@ -1,4 +1,5 @@
 import { connect, el, formatNumber, keepAwake, send, toast } from './live.js';
+import { fillHole, holdToPeek } from './hole.js';
 import { Keypad } from './keypad.js';
 import { play, playChange, setSound } from './sound.js';
 import { Table } from './table.js';
@@ -87,15 +88,22 @@ function openSeat(id) {
         async () => { if (await act('dealer', { player: id })) toast(`${player.name} gibt die nächste Hand.`); }));
     }
   }
-  options.push(choice(player.phone ? 'Anderes Handy verbinden' : 'Handy verbinden', () => {
-    const image = el('img');
-    image.src = `/qr/${code}.svg?fuer=platz&platz=${id}`;
-    image.alt = `QR-Code für den Platz von ${player.name}`;
-    openSheet(player.name, 'Diesen Code mit dem Handy scannen, dann gehört der Platz diesem Gerät.', image);
-  }));
+  if (id === state.me?.id) {
+    options.push(choice('Mit dem Handy weiterspielen', async () => { if (await seat('leave')) openSeatCode(player); }));
+  } else {
+    if (!state.me && !player.phone) options.push(choice('An diesem Gerät spielen', () => seat('join', { claim: id })));
+    options.push(choice(player.phone ? 'Anderes Handy verbinden' : 'Handy verbinden', () => openSeatCode(player)));
+  }
   options.push(choice('Umbenennen', () => openRename(player)));
   if (state.phase === 'lobby') options.push(choice('Vom Tisch nehmen', () => act('remove', { player: id }), 'btn-red'));
   openSheet(player.name, player.out ? 'Ausgeschieden' : '', ...options);
+}
+
+function openSeatCode(player) {
+  const image = el('img');
+  image.src = `/qr/${code}.svg?fuer=platz&platz=${player.id}`;
+  image.alt = `QR-Code für den Platz von ${player.name}`;
+  openSheet(player.name, 'Diesen Code mit dem Handy scannen, dann gehört der Platz dem Handy.', image);
 }
 
 function openRename(player) {
@@ -134,6 +142,57 @@ function openEstimate(player) {
   openSheet(player.name, text, readout, pad, submit);
   keypad.reset(kind);
 }
+
+// --- Selbst mitspielen --------------------------------------------------------------
+
+/** Nimmt mit diesem Gerät einen Platz ein oder gibt ihn ab. */
+async function seat(path, data = {}) {
+  try {
+    await send(`/api/${code}/${path}`, data);
+    reconnect();
+    return true;
+  } catch (error) {
+    toast(error.message);
+    return false;
+  }
+}
+$('self').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const { name } = event.target.elements;
+  if (name.value.trim()) seat('join', { name: name.value });
+});
+
+function mineStatus(self) {
+  const { me, phase } = state;
+  if (!me.playing) return 'Du steigst mit der nächsten Hand ein';
+  if (phase === 'showdown' && self.winner) return 'Der Pott gehört dir';
+  if (self.folded) return 'Du hast gepasst';
+  if (phase === 'question' && me.estimate === null) return 'Deine Schätzung fehlt noch';
+  if (phase !== 'showdown' && self.starts) return 'Du beginnst';
+  return me.diff ? 'Halten zeigt, wie dicht du dran bist' : 'Halten zeigt deine Schätzung';
+}
+
+function renderMine() {
+  const { me, cards, phase, players } = state;
+  $('self').hidden = Boolean(me) || phase === 'finished';
+  $('mine').hidden = !me || !cards || (me.out && !me.playing);
+  if ($('mine').hidden) return;
+  const self = players.find((p) => p.id === me.id);
+  $('mine-name').textContent = me.name;
+  $('mine-status').textContent = mineStatus(self);
+  $('mine').classList.toggle('folded', self.folded);
+  $('mine-estimate').hidden = !(me.playing && !self.folded && phase === 'question' && me.estimate === null);
+  $('mine-card').hidden = me.estimate === null;
+  fillHole($('mine-card'), me, cards);
+  const live = players.filter((p) => p.playing && !p.folded).length;
+  $('mine-fold').hidden = !(me.playing && !self.folded && phase !== 'showdown' && live > 1);
+}
+
+holdToPeek($('mine-card'));
+$('mine-estimate').addEventListener('click', () => openEstimate(state.me));
+$('mine-fold').addEventListener('click', () => openSheet('Wirklich passen?',
+  'Du bist dann für diese Hand raus. Zurücknehmen kannst du es über deinen Platz am Tisch.',
+  choice('Ja, ich passe', () => act('fold', { player: state.me.id }), 'btn-red')));
 
 // --- Weiter ----------------------------------------------------------------------
 
@@ -206,7 +265,8 @@ function renderRoster() {
     });
     const who = el('button', 'who', player.name);
     who.type = 'button';
-    who.append(el('small', '', player.out ? 'ausgeschieden' : player.phone ? 'mit Handy' : 'ohne Handy'));
+    who.append(el('small', '', player.out ? 'ausgeschieden' : player.id === state.me?.id ? 'an diesem Gerät'
+      : player.phone ? 'mit Handy' : 'ohne Handy'));
     who.addEventListener('click', () => openSeat(player.id));
     row.append(grip, who, ...player.roles.map((role) => el('span', 'mini', role)));
     return row;
@@ -306,11 +366,12 @@ $('finish').addEventListener('click', confirmFinish);
 // --- Zustand -------------------------------------------------------------------------
 
 keepAwake();
-connect(code, 'host', (next) => {
+const reconnect = connect(code, 'host', (next) => {
   const previous = state;
   state = next;
   showOffice();
   table.render(state);
+  renderMine();
   renderRoster();
   renderSettings();
   const { host, phase } = state;

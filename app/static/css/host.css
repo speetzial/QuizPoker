@@ -1,9 +1,23 @@
 /* Tablet der Spielleitung */
-body.host { height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; background: var(--room); }
+body.host { height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); overflow: hidden; background: var(--room); }
 .host > .stage-wrap, .host > .office { grid-row: 1; grid-column: 1; height: 100%; min-height: 0; }
 .host .corner-tr { top: calc(2 * var(--u)); }
 
-.dock { grid-row: 2; display: flex; align-items: center; gap: .75rem; padding: .75rem max(1rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: linear-gradient(180deg, #2a1812, #130b08); border-top: 1px solid var(--brass-dark); }
+/* Eigener Platz, wenn die Leitung selbst mitspielt */
+.mine { grid-row: 2; min-height: 5.5rem; display: flex; align-items: center; justify-content: flex-end; gap: .75rem; padding: .6rem max(1rem, env(safe-area-inset-right)) .6rem max(1rem, env(safe-area-inset-left)); background: var(--felt-deep); border-top: 1px solid rgb(240 217 162 / .25); }
+.office:not([hidden]) ~ .mine { display: none; }
+.mine p { flex: 1; min-width: 0; line-height: 1.25; color: var(--chalk-soft); }
+.mine p b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 1.3rem/1.2 var(--display); color: var(--chalk); }
+.mine .hole-card { flex: none; width: 11rem; height: 4.25rem; aspect-ratio: auto; }
+.mine .hole-card :is(.face, .back) { border-radius: .6rem; box-shadow: 0 4px 12px rgb(0 0 0 / .5); }
+.mine .hole-card .back { background-size: 118% auto; }
+.mine .hole-card .face { gap: .1rem; padding: .25rem .5rem; }
+.mine .hole-card .face b { font-size: clamp(.8rem, calc(140cqi / var(--length, 1)), 1.6rem); }
+.mine .hole-card .face :is(span, em) { margin: 0; font-size: .85rem; line-height: 1.1; }
+.mine .hole-card .face span:has(+ em:not(:empty)) { display: none; } /* die Einheit steht schon im Abstand */
+.mine.folded .hole-card { opacity: .4; filter: saturate(.4); }
+
+.dock { grid-row: 3; display: flex; align-items: center; gap: .75rem; padding: .75rem max(1rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: linear-gradient(180deg, #2a1812, #130b08); border-top: 1px solid var(--brass-dark); }
 .dock p { flex: 1; min-width: 0; text-align: right; line-height: 1.25; color: var(--chalk-soft); }
 .dock .btn-gold { min-height: 3.75rem; min-width: 15rem; font-size: 1.25rem; }
 
@@ -40,6 +54,7 @@ body.host { height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflo
 .roster .who small { display: block; font-weight: 400; font-size: .92rem; color: var(--chalk-soft); }
 .roster .mini { flex: none; padding: .1rem .55rem; border-radius: 99px; background: var(--ivory); color: var(--ink); font-weight: 600; font-size: .95rem; }
 .add { display: flex; gap: .5rem; }
+.add + .add { margin-top: .5rem; }
 .add .input { flex: 1; min-width: 0; }
 
 #sheet .keypad .key { color: var(--ink); background: rgb(26 18 16 / .08); }
@@ -54,6 +69,7 @@ body.host { height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflo
   .dock { flex-wrap: wrap; }
   .dock p { order: -1; flex-basis: 100%; text-align: center; }
   .dock p:empty { display: none; }
-  .dock .btn-gold { flex: 1; min-width: 0; }
-  .dock .btn { padding-inline: 1rem; }
+  .dock .btn-gold { flex: 1 0 auto; min-width: 0; }
+  :is(.dock, .mine) .btn { padding-inline: 1rem; }
+  .mine .hole-card { width: clamp(6.5rem, 32vw, 11rem); }
 }

@@ -142,7 +142,9 @@ def build_view(game: Game, role: str, now: float, pid: str | None = None) -> dic
     }
     if role == "host":
         view["host"] = _host(game)
-    if role == "player":
+    # Spielt die Leitung mit, sieht sie wie jedes Handy nur die eigene Schätzung.
+    # Ihr Platz kann in der Lobby verschwinden, das Gerät leitet dann weiter.
+    if role == "player" or (role == "host" and any(p.id == pid for p in game.players)):
         view["me"] = _me(game, pid)
     return view
 

@@ -9,8 +9,13 @@ Wikipedia verlangt von Skripten eine Kontaktangabe. Ohne sie werden diese
 Quellen übersprungen. Der Kontakt geht nur an Wikipedia:
     SOURCE_CHECK_CONTACT=name@example.org python3 scripts/check_sources.py
 
+PDF-Quellen liest das Skript, wenn `pdftotext` installiert ist.
+
 Aufruf:
-    python3 scripts/check_sources.py [data/questions/geografie.json ...]
+    python3 scripts/check_sources.py [--belege] [data/questions/geografie.json ...]
+
+`--belege` zeigt zu jedem Treffer die Textstelle. So sieht man, ob die Zahl
+dort wirklich das Gefragte meint und nicht nur zufällig auf der Seite steht.
 """
 
 from __future__ import annotations
@@ -19,6 +24,8 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -46,7 +53,8 @@ def variants(value: float) -> set[str]:
     for separator in ("", ".", ",", " "):
         grouped = f"{int(whole):,}".replace(",", separator)
         if decimals:
-            forms.update(f"{grouped}{point}{decimals}" for point in ",." if point != separator)
+            forms.update(f"{grouped}{point}{digits}" for point in ",." if point != separator
+                         for digits in {decimals, decimals.ljust(2, "0")})
         else:
             forms.add(grouped)
     for scale in (1e3, 1e6, 1e9, 1e12):
@@ -88,6 +96,16 @@ def fetch_wikipedia(host: str, urls: list[str]) -> dict[str, str]:
     return texts
 
 
+def read_pdf(content: bytes) -> str:
+    if not shutil.which("pdftotext"):
+        return "FEHLER PDF, pdftotext fehlt"
+    try:
+        run = subprocess.run(["pdftotext", "-layout", "-", "-"], input=content, capture_output=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        return "FEHLER PDF zu groß"
+    return html.escape(run.stdout.decode("utf-8", "replace")) or "FEHLER PDF ohne Text"
+
+
 def fetch_page(url: str) -> str:
     try:
         response = CLIENT.get(url)
@@ -95,7 +113,10 @@ def fetch_page(url: str) -> str:
         return f"FEHLER nicht erreichbar ({type(exc).__name__})"
     if response.status_code != 200:
         return f"FEHLER Status {response.status_code}"
-    if "html" not in response.headers.get("content-type", "html"):
+    kind = response.headers.get("content-type", "html")
+    if "pdf" in kind or response.content[:5] == b"%PDF-":
+        return read_pdf(response.content)
+    if "html" not in kind and "text" not in kind:
         return "FEHLER kein HTML"
     return response.text
 
@@ -144,21 +165,37 @@ def plain(raw: str) -> str:
     return re.sub(r"[\s\u00a0\u202f\u2009]+", " ", text).lower()
 
 
-def check(question: dict, text: str) -> str | None:
+def evidence(question: dict, text: str) -> tuple[str | None, str]:
+    """Problem (oder None) und die Textstelle, die am besten zur Frage passt."""
     if text.startswith("FEHLER"):
-        return text.removeprefix("FEHLER ")
+        return text.removeprefix("FEHLER "), ""
+    words = {w[:6] for w in re.findall(r"[a-zäöüß]{5,}", f"{question.get('question', '')} {question.get('unit', '')}".lower())}
+    best, score = "", -1
     for form in map(str.lower, variants(question["answer"])):
-        if form in text and re.search(rf"(?<![\d.,]){re.escape(form)}(?!\d|[.,]\d)", text):
-            return None
-    return "Zahl nicht gefunden"
+        if form not in text:
+            continue
+        for match in re.finditer(rf"(?<![\d.,]){re.escape(form)}(?!\d|[.,]\d)", text):
+            snippet = text[max(0, match.start() - 90):match.end() + 60]
+            hits = sum(word in snippet for word in words)
+            if hits > score:
+                best, score = snippet, hits
+    return (None, best) if score >= 0 else ("Zahl nicht gefunden", "")
+
+
+def check(question: dict, text: str) -> str | None:
+    return evidence(question, text)[0]
 
 
 def main(argv: list[str]) -> int:
-    paths = [Path(p) for p in argv] or sorted(QUESTION_DIR.glob("*.json"))
+    show = "--belege" in argv
+    paths = [Path(p) for p in argv if p != "--belege"] or sorted(QUESTION_DIR.glob("*.json"))
     questions = [q for path in paths for q in json.loads(path.read_text(encoding="utf-8"))]
     texts = {url: plain(raw) for url, raw in fetch_all([q["source"] for q in questions]).items()}
-    results = [check(q, texts[q["source"]]) for q in questions]
-    for question, problem in zip(questions, results):
+    found = [evidence(q, texts[q["source"]]) for q in questions]
+    results = [problem for problem, _ in found]
+    for question, (problem, snippet) in zip(questions, found):
+        if show and not problem:
+            print(f"{question['id']}  [{question['answer']} {question['unit']}]  {snippet}")
         if problem:
             print(f"{question['id']}  {problem}\n    {question['question']}  -> {question['answer']} "
                   f"{question['unit']}\n    {question['source']}")

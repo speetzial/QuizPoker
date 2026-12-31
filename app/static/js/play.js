@@ -1,4 +1,5 @@
 import { connect, el, formatNumber, icon, keepAwake, send, toast } from './live.js';
+import { fillHole, holdToPeek } from './hole.js';
 import { Keypad } from './keypad.js';
 
 const { code } = document.body.dataset;
@@ -59,11 +60,7 @@ function render(next) {
   $('hole').hidden = !(active && me.estimate !== null);
   document.querySelector('.phone').classList.toggle('compact', active && cards.hint1.open);
   $('hole').classList.toggle('folded', self.folded);
-  const [value, unit, diff] = $('peek').querySelectorAll('.face > *');
-  value.textContent = me.estimate ?? '';
-  value.style.fontSize = me.estimate?.length > 7 ? `${Math.max(140 / me.estimate.length, 8)}cqi` : '';
-  unit.textContent = cards?.question.unit ?? '';
-  diff.textContent = me.diff ?? '';
+  fillHole($('peek'), me, cards);
   $('hole-text').textContent = me.diff ? 'Halten zeigt, wie dicht du dran bist' : 'Halten, um deine Schätzung anzusehen';
 
   const others = state.players.filter((p) => p.playing && !p.folded).length;
@@ -106,13 +103,7 @@ $('submit').addEventListener('click', async () => {
   $('submit').disabled = false;
 });
 
-const peek = $('peek');
-const show = (on) => peek.classList.toggle('peek', on);
-peek.addEventListener('pointerdown', () => show(true));
-for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) peek.addEventListener(event, () => show(false));
-peek.addEventListener('contextmenu', (event) => event.preventDefault());
-peek.addEventListener('keydown', (event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); show(true); } });
-peek.addEventListener('keyup', () => show(false));
+holdToPeek($('peek'));
 
 $('fold').addEventListener('click', () => $('fold-dialog').showModal());
 $('fold-yes').addEventListener('click', () => { $('fold-dialog').close(); act({ action: 'fold' }); });
